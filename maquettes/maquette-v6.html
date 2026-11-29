@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Isovolt</title>
+<style>
+/* ═ Isovolt v6 · Liquid Glass ═══════════════════════════════════════════
+   Principe : le verre ne porte que la navigation et les conteneurs ; les
+   chiffres restent sur une surface assez dense pour garder ≥ 4,5:1.
+   Jetons → fond (3 nappes de couleur) → verre → composants.            */
+:root{
+  --ink:#0c1a2a; --sub:#3d5166; --faint:#6f8296;
+  --accent:#1769aa; --on-accent:#fff;
+  --ok:#0e6b42; --ko:#a4261d; --warn:#a4261d;
+  --bg0:#dfe8f1; --blob1:#6fb3f0; --blob2:#5fd0c0; --blob3:#f3d9a8;
+  --glass:rgba(255,255,255,.58); --glass-hi:rgba(255,255,255,.78);
+  --edge:rgba(255,255,255,.85); --edge-lo:rgba(255,255,255,.3);
+  --shadow:0 10px 34px rgba(18,44,80,.14),0 1px 2px rgba(18,44,80,.08);
+  --line:rgba(12,26,42,.12);
+  --tint-ok:rgba(40,190,120,.20); --tint-ko:rgba(235,80,60,.18);
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:20px; --s6:28px;
+  --r-m:16px; --r-l:28px;
+  --num:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,Roboto,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --ink:#eaf1f8; --sub:#a9bacb; --faint:#7d8fa2;
+  --accent:#8cc6f5; --on-accent:#06121d;
+  --ok:#74e3ab; --ko:#ff9d92; --warn:#ff9d92;
+  --bg0:#060b12; --blob1:#1d5fa3; --blob2:#12806f; --blob3:#6b4f22;
+  --glass:rgba(30,44,62,.52); --glass-hi:rgba(40,58,82,.72);
+  --edge:rgba(255,255,255,.22); --edge-lo:rgba(255,255,255,.05);
+  --shadow:0 12px 36px rgba(0,0,0,.5),0 1px 2px rgba(0,0,0,.4);
+  --line:rgba(255,255,255,.12);
+  --tint-ok:rgba(60,210,140,.20); --tint-ko:rgba(255,100,80,.20)}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;color:var(--ink);background:var(--bg0);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",Roboto,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{min-height:100dvh;padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+button,input{font-family:inherit}
+.wrap{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:0 var(--s4)}
+.tab{font-variant-numeric:tabular-nums lining-nums}
+
+/* Fond : trois nappes floues, assez calmes pour rester « pro » */
+.bg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.bg i{position:absolute;border-radius:50%;filter:blur(60px);opacity:.85}
+.bg i:nth-child(1){width:360px;height:360px;left:-120px;top:-60px;background:var(--blob1)}
+.bg i:nth-child(2){width:320px;height:320px;right:-140px;top:280px;background:var(--blob2)}
+.bg i:nth-child(3){width:300px;height:300px;left:-60px;bottom:-80px;background:var(--blob3)}
+
+/* Verre : flou + saturation, bord spéculaire haut, ombre douce */
+.glass{
+  background:var(--glass);
+  -webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);
+  border:1px solid var(--edge-lo);
+  box-shadow:var(--shadow),inset 0 1px 0 var(--edge),inset 0 -1px 0 var(--edge-lo),inset 1px 0 0 var(--edge-lo),inset -1px 0 0 var(--edge-lo);
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass{background:var(--glass-hi)}}
+@media (prefers-reduced-transparency:reduce){.glass{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--glass-hi)}.bg i{opacity:.5}}
+
+/* Barre */
+.top{display:flex;align-items:center;justify-content:space-between;height:calc(52px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top)}
+.brand{font-size:19px;font-weight:750;letter-spacing:-.02em}
+.brand span{font-weight:600;color:var(--sub);margin-left:8px;font-size:12px;letter-spacing:.05em}
+.pill{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 var(--s4);border-radius:99px;border:0;color:var(--ink);font-size:15px;font-weight:650}
+
+/* Résultat */
+.res{position:relative;border-radius:var(--r-l);padding:var(--s5) var(--s5) var(--s4);overflow:hidden}
+.res::before{content:"";position:absolute;inset:0;opacity:0;transition:opacity .35s;pointer-events:none}
+.res.ok::before{opacity:1;background:radial-gradient(120% 90% at 0% 0%,var(--tint-ok),transparent 70%)}
+.res.ko::before{opacity:1;background:radial-gradient(120% 90% at 0% 0%,var(--tint-ko),transparent 70%)}
+.res>*{position:relative}
+.k{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:650;color:var(--sub)}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:4px 11px 4px 9px;border-radius:99px;background:var(--glass-hi);font-size:13px;font-weight:700;color:var(--sub);box-shadow:inset 0 1px 0 var(--edge)}
+.badge::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--faint)}
+.res.ok .badge{color:var(--ok)} .res.ok .badge::before{background:var(--ok)}
+.res.ko .badge{color:var(--ko)} .res.ko .badge::before{background:var(--ko)}
+.val{display:flex;align-items:baseline;gap:8px;margin:8px 0 14px}
+.val b{font-family:var(--num);font-size:72px;line-height:1;font-weight:600;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+.val span{font-size:20px;color:var(--sub);font-weight:500}
+.scale{position:relative;height:32px;margin:0 2px}
+.scale .ln{position:absolute;left:0;right:0;top:5px;height:3px;border-radius:2px;background:var(--line)}
+.scale .fill{position:absolute;left:0;top:5px;height:3px;border-radius:2px;background:var(--faint);width:0;transition:width .4s cubic-bezier(.3,.8,.3,1)}
+.res.ok .fill{background:var(--ok)} .res.ko .fill{background:var(--ko)}
+.scale .lim{position:absolute;top:-1px;width:2px;height:15px;background:var(--ink);transform:translateX(-1px);border-radius:1px}
+.scale .pt{position:absolute;top:0;width:14px;height:14px;margin-top:-1px;border-radius:50%;background:var(--glass-hi);border:2px solid var(--faint);transform:translateX(-7px);opacity:0;transition:left .4s cubic-bezier(.3,.8,.3,1),opacity .2s;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.res.ok .pt{border-color:var(--ok)} .res.ko .pt{border-color:var(--ko)}
+.scale .nb{position:absolute;top:17px;font-size:11px;font-weight:600;color:var(--sub);transform:translateX(-50%)}
+.scale .nb.l{transform:none}.scale .nb.r{transform:translateX(-100%)}
+.pol{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2);margin-top:var(--s3)}
+.pol div{padding:var(--s3) var(--s4);border-radius:var(--r-m);background:var(--glass-hi);box-shadow:inset 0 1px 0 var(--edge)}
+.pol small{display:block;font-size:12px;font-weight:600;color:var(--sub)}
+.pol b{font-family:var(--num);font-size:24px;font-weight:650;letter-spacing:-.02em}
+.pol b i{font-style:normal;font-weight:500;font-size:13px;color:var(--sub);margin-left:4px;font-family:inherit}
+.pol .low small{color:var(--ko)} .pol .low small::after{content:" · en défaut"}
+
+/* Cartes de saisie */
+.card{margin-top:var(--s3);border-radius:var(--r-l);padding:var(--s4)}
+.sec{display:flex;align-items:baseline;justify-content:space-between;margin:0 var(--s1) var(--s3);font-size:13px;font-weight:700;color:var(--sub)}
+.sec em{font-style:normal;font-weight:500;font-size:12px;color:var(--faint)}
+
+/* Choix segmentés : pastille de verre qui glisse */
+.seg{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:4px;border-radius:20px;background:var(--line);box-shadow:inset 0 1px 3px rgba(0,0,0,.12)}
+.seg+.seg{margin-top:var(--s2)}
+.seg .thumb{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/var(--n));border-radius:16px;background:var(--accent);opacity:0;transition:transform .38s cubic-bezier(.3,1.25,.4,1),opacity .2s;box-shadow:0 4px 14px color-mix(in srgb,var(--accent) 45%,transparent),inset 0 1px 0 rgba(255,255,255,.5),inset 0 -2px 4px rgba(0,0,0,.12)}
+.seg label{position:relative;z-index:1}
+.seg input{position:absolute;opacity:0;inset:0;margin:0;width:100%;height:100%;cursor:pointer}
+.seg span{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:16px;font-size:15px;font-weight:650;color:var(--sub);transition:color .2s}
+.seg input:checked+span{color:var(--on-accent)}
+.seg input:focus-visible+span{outline:2px solid var(--ink);outline-offset:-2px}
+.cfg{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2);margin-top:var(--s2)}
+.cfg div{padding:var(--s2) var(--s4);border-radius:var(--r-m);background:var(--glass-hi);box-shadow:inset 0 1px 0 var(--edge)}
+.cfg small{display:block;font-size:12px;font-weight:600;color:var(--sub)}
+.cfg b{font-family:var(--num);font-size:20px;font-weight:650;letter-spacing:-.01em}
+.cfg b.e{color:var(--faint);font-weight:500}
+
+/* Mesures */
+.m{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2)}
+.cell{position:relative;display:block;border-radius:var(--r-m);background:var(--glass-hi);padding:var(--s3) var(--s4) var(--s2);min-height:78px;box-shadow:inset 0 1px 0 var(--edge);border:1.5px solid transparent;transition:border-color .2s,box-shadow .2s,transform .15s}
+.cell.full{grid-column:1/-1}
+.cell:focus-within{border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 22%,transparent),inset 0 1px 0 var(--edge)}
+.cell .lb{display:flex;gap:6px;align-items:center;font-size:12px;font-weight:550;color:var(--sub)}
+.cell .lb b{display:inline-grid;place-items:center;min-width:22px;height:20px;padding:0 6px;border-radius:99px;background:var(--accent);color:var(--on-accent);font-size:11px;font-weight:750;letter-spacing:.01em}
+.cell input{display:block;width:100%;border:0;background:none;color:var(--ink);padding:2px 22px 0 0;font-family:var(--num);font-size:32px;font-weight:600;letter-spacing:-.03em;font-variant-numeric:tabular-nums;outline:none;caret-color:var(--accent)}
+.cell input::placeholder{color:var(--faint);opacity:.55}
+.cell i{position:absolute;right:var(--s4);bottom:var(--s3);font-style:normal;font-size:14px;font-weight:600;color:var(--sub)}
+.warn{margin:var(--s3) var(--s1) 0;font-size:14px;font-weight:550;color:var(--warn)}
+.warn:empty{display:none}
+.hint{margin:var(--s3) var(--s1) 0;font-size:13px;color:var(--sub);line-height:1.5}
+
+details{margin-top:var(--s3);border-radius:var(--r-m);padding:0 var(--s4)}
+summary{list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:50px;font-size:15px;font-weight:650;cursor:pointer}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:8px;height:8px;border:solid var(--sub);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .25s;margin-right:4px}
+details[open] summary::after{transform:rotate(-135deg)}
+.calc{font-size:14px;line-height:1.9;color:var(--sub);padding-bottom:var(--s3)}
+.calc b{color:var(--ink);font-weight:700}
+
+/* Barre flottante */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:10;padding:0 var(--s4) calc(var(--s3) + env(safe-area-inset-bottom));pointer-events:none}
+.dock>div{pointer-events:auto;max-width:520px;margin:0 auto;display:grid;grid-template-columns:auto 1fr;gap:var(--s2);padding:var(--s2);border-radius:34px}
+.dock button{height:52px;border-radius:26px;font-size:16px;font-weight:700;border:0;transition:transform .15s,opacity .2s}
+.dock .g{background:var(--glass-hi);color:var(--ink);padding:0 var(--s5);box-shadow:inset 0 1px 0 var(--edge)}
+.dock .p{background:var(--accent);color:var(--on-accent);box-shadow:0 6px 18px color-mix(in srgb,var(--accent) 40%,transparent),inset 0 1px 0 rgba(255,255,255,.5)}
+.dock button:active,.pill:active{transform:scale(.96)}
+.dock button:disabled{opacity:.45;transform:none}
+.dock button:focus-visible,.pill:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+/* Feuille Méthode */
+.sheet{position:fixed;inset:0;z-index:30;display:none;background:rgba(5,12,22,.35)}
+.sheet.open{display:flex;align-items:flex-end}
+.sheet article{width:100%;max-width:520px;margin:0 auto var(--s2);max-height:88dvh;overflow:auto;border-radius:32px;padding:var(--s6) var(--s5) var(--s5);background:var(--glass-hi);animation:up .4s cubic-bezier(.3,1.1,.4,1)}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.sheet h3{margin:0 0 var(--s2);font-size:24px;letter-spacing:-.02em}
+.sheet ol{margin:var(--s3) 0;padding:0;list-style:none;counter-reset:s}
+.sheet li{counter-increment:s;display:flex;gap:14px;align-items:flex-start;padding:10px 0;font-size:16px}
+.sheet li::before{content:counter(s);flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--on-accent);font-size:13px;font-weight:750}
+.fm{font-size:14px;line-height:1.9;border-radius:var(--r-m);padding:var(--s3) var(--s4);background:var(--line)}
+.sheet .go{width:100%;height:52px;margin-top:var(--s4);border:0;border-radius:26px;background:var(--accent);color:var(--on-accent);font-size:16px;font-weight:700}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<main class="wrap">
+  <header class="top">
+    <div class="brand">Isovolt<span>MT00494</span></div>
+    <button class="pill glass" id="help">Méthode</button>
+  </header>
+
+  <section class="res glass" id="res" aria-live="polite">
+    <div class="k"><span>Isolement général R<sub>ISO</sub></span><span class="badge" id="badge">En attente</span></div>
+    <div class="val"><b id="riso">–</b><span>MΩ</span></div>
+    <div class="scale tab" aria-hidden="true">
+      <div class="ln"></div><div class="fill" id="fill"></div>
+      <div class="lim" style="left:25%"></div>
+      <div class="pt" id="pt"></div>
+      <span class="nb l" style="left:0">0,01</span><span class="nb" style="left:25%">seuil 0,1</span><span class="nb" style="left:50%">1</span><span class="nb" style="left:75%">10</span><span class="nb r" style="left:100%">100</span>
+    </div>
+    <div class="pol tab">
+      <div id="bp"><small>ρ+ · pôle +</small><b>–</b></div>
+      <div id="bn"><small>ρ− · pôle −</small><b>–</b></div>
+    </div>
+  </section>
+
+  <section class="card glass">
+    <div class="sec">Voltmètre &amp; source</div>
+    <div class="seg" role="radiogroup" aria-label="Voltmètre" style="--n:3">
+      <i class="thumb"></i>
+      <label><input type="radio" name="model" value="pekly"><span>Pekly 891</span></label>
+      <label><input type="radio" name="model" value="ca5003"><span>CA 5003S</span></label>
+      <label><input type="radio" name="model" value="ca6536"><span>CA 6536R</span></label>
+    </div>
+    <div class="seg" role="radiogroup" aria-label="Source" style="--n:2">
+      <i class="thumb"></i>
+      <label><input type="radio" name="source" value="8"><span>8 V</span></label>
+      <label><input type="radio" name="source" value="24"><span>24 V</span></label>
+    </div>
+    <div class="cfg">
+      <div><small>Calibre à régler</small><b class="e" id="cal">–</b></div>
+      <div><small>Résistance RV</small><b class="e" id="rv">–</b></div>
+    </div>
+  </section>
+
+  <section class="card glass">
+    <div class="sec">Mesures <em>même calibre, dans l’ordre</em></div>
+    <div class="m">
+      <label class="cell full"><span class="lb"><b>U</b>batterie</span>
+        <input id="u" inputmode="decimal" enterkeyhint="next" autocomplete="off" placeholder="0,0"><i>V</i></label>
+      <label class="cell"><span class="lb"><b>U+T</b>pôle + / terre</span>
+        <input id="ut" inputmode="decimal" enterkeyhint="next" autocomplete="off" placeholder="0,0"><i>V</i></label>
+      <label class="cell"><span class="lb"><b>U−T</b>pôle − / terre</span>
+        <input id="un" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="0,0"><i>V</i></label>
+    </div>
+    <p class="warn" id="warn" role="alert"></p>
+    <p class="hint">Voltmètre relié à la terre par la résistance de sécurité de 5 kΩ. U−T se saisit en valeur absolue. Ne mesurez jamais les deux polarités en même temps.</p>
+  </section>
+
+  <details class="glass">
+    <summary>Détail du calcul</summary>
+    <div class="calc tab" id="calc">Renseignez les mesures pour voir le détail.</div>
+  </details>
+</main>
+
+<nav class="dock" aria-label="Actions"><div class="glass">
+  <button class="g" id="clear">Effacer</button>
+  <button class="p" id="copy">Copier pour la fiche</button>
+</div></nav>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Méthode">
+  <article class="glass">
+    <h3>Méthode voltmétrique</h3>
+    <ol>
+      <li>Reliez le voltmètre à la terre par la résistance de sécurité de 5 kΩ.</li>
+      <li>Gardez le même calibre pour les trois mesures.</li>
+      <li>Mesurez U, puis U+T, puis U−T.</li>
+      <li>U+T doit être positif, U−T négatif. Sinon, une autre source est peut-être mélangée.</li>
+    </ol>
+    <div class="fm tab">k = U − (U+T + U−T)<br>R_ISO = RV × k ÷ (U+T + U−T)<br>ρ+ = RV × k ÷ U−T · ρ− = RV × k ÷ U+T</div>
+    <p class="hint">Valeurs plafonnées à 100 MΩ. Seuil de conformité : 0,1 MΩ. Voltmètres interdits : FLUKE 187, 189, 287 et tout appareil sous 10 kΩ/V. Référence : MT00494 v05, annexe 1.</p>
+    <button class="go" id="close">Terminé</button>
+  </article>
+</div>
+
+<script>
+const RV={pekly:{8:[150e3,"15 V"],24:[500e3,"50 V"]},ca5003:{8:[200e3,"10 V"],24:[632e3,"30 V"]},ca6536:{8:[800e3,"Auto"],24:[800e3,"Auto"]}};
+const NAME={pekly:"Pekly 891",ca5003:"CA 5003S",ca6536:"CA 6536R"};
+const LIM=0.1;
+const $=id=>document.getElementById(id);
+const num=v=>{const x=parseFloat(String(v).replace(",","."));return isFinite(x)?x:null};
+const c=(x,d)=>x.toFixed(d).replace(".",",");
+const fmt=m=>m>=100?"100":m>=10?c(m,1):m>=1?c(m,2):c(m,3);
+const pos=m=>Math.max(0,Math.min(100,(Math.log10(m)+2)/4*100));
+const pick=n=>{const r=document.querySelector('input[name="'+n+'"]:checked');return r?r.value:""};
+const save=()=>{try{localStorage.setItem("isovolt6",JSON.stringify({m:pick("model"),s:pick("source")}))}catch(e){}};
+const thumbs=()=>document.querySelectorAll(".seg").forEach(g=>{
+  const ins=[...g.querySelectorAll("input")],i=ins.findIndex(x=>x.checked),t=g.querySelector(".thumb");
+  t.style.opacity=i<0?0:1;t.style.transform="translateX("+Math.max(i,0)*100+"%)"});
+function cur(){const m=pick("model"),s=pick("source");return m&&s?[RV[m][s],m,s]:null}
+function config(){
+  const x=cur();
+  $("cal").textContent=x?(x[0][1]==="Auto"?"Auto-calibrage":x[0][1]):"–";
+  $("rv").textContent=x?x[0][0]/1000+" kΩ":"–";
+  $("cal").className=$("rv").className=x?"":"e";
+  $("copy").disabled=!x;
+  thumbs();calc();
+}
+function reset(t){$("riso").textContent="–";$("res").className="res glass";$("badge").textContent=t;$("pt").style.opacity=0;$("fill").style.width="0";
+  $("bp").className=$("bn").className="";$("bp").innerHTML="<small>ρ+ · pôle +</small><b>–</b>";$("bn").innerHTML="<small>ρ− · pôle −</small><b>–</b>";
+  $("calc").textContent="Renseignez les mesures pour voir le détail."}
+function calc(){
+  const x=cur(),U=num($("u").value),Ut=num($("ut").value),Un=num($("un").value);
+  $("warn").textContent="";
+  if(!x||U===null||Ut===null||Un===null)return reset(x?"En attente":"Choisir voltmètre et source");
+  const rv=x[0][0],a=Math.abs(Un),s=Ut+a,k=U-s;
+  if(U<=0||k<=0){$("warn").textContent="U+T + U−T doit rester inférieur à U. Vérifiez les mesures.";return reset("Incohérent")}
+  if(Ut<0)$("warn").textContent="U+T est négatif : une autre source est peut-être mélangée.";
+  const cap=1e8,f=d=>d<=0?cap:Math.min(cap,rv*k/d);
+  const riso=f(s)/1e6,rp=f(a)/1e6,rn=f(Ut)/1e6,ok=riso>=LIM;
+  $("riso").textContent=fmt(riso);
+  $("res").className="res glass "+(ok?"ok":"ko");
+  $("badge").textContent=ok?"Conforme":"Sous le seuil";
+  $("pt").style.left=pos(riso)+"%";$("pt").style.opacity=1;$("fill").style.width=pos(riso)+"%";
+  $("bp").innerHTML="<small>ρ+ · pôle +</small><b>"+fmt(rp)+"<i>MΩ</i></b>";
+  $("bn").innerHTML="<small>ρ− · pôle −</small><b>"+fmt(rn)+"<i>MΩ</i></b>";
+  $("bp").className=$("bn").className="";
+  if(!ok)(rp<=rn?$("bp"):$("bn")).className="low";
+  $("calc").innerHTML="RV = <b>"+rv/1000+" kΩ</b><br>k = "+c(U,2)+" − ("+c(Ut,2)+" + "+c(a,2)+") = <b>"+c(k,2)+" V</b><br>R<sub>ISO</sub> = "+rv/1000+" × "+c(k,2)+" ÷ "+c(s,2)+" = <b>"+fmt(riso)+" MΩ</b><br>ρ+ = "+rv/1000+" × "+c(k,2)+" ÷ "+c(a,2)+" = <b>"+fmt(rp)+" MΩ</b><br>ρ− = "+rv/1000+" × "+c(k,2)+" ÷ "+c(Ut,2)+" = <b>"+fmt(rn)+" MΩ</b>";
+}
+document.querySelectorAll('input[type=radio]').forEach(r=>r.addEventListener("change",()=>{config();save();try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}}));
+["u","ut","un"].forEach((id,i,a)=>{const el=$(id);el.addEventListener("input",calc);
+  el.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();i<2?$(a[i+1]).focus():el.blur()}})});
+$("clear").onclick=()=>{["u","ut","un"].forEach(i=>$(i).value="");calc();$("u").focus()};
+$("copy").onclick=async()=>{const x=cur();if(!x)return;
+  const t="ISOVOLT · "+NAME[x[1]]+" · "+x[2]+" V · RV "+x[0][0]/1000+" kΩ\nU="+$("u").value+" V · U+T="+$("ut").value+" V · U−T="+$("un").value+" V\nR_ISO = "+$("riso").textContent+" MΩ";
+  try{await navigator.clipboard.writeText(t);$("copy").textContent="Copié ✓";setTimeout(()=>$("copy").textContent="Copier pour la fiche",1400)}catch(e){}};
+const open=o=>{$("sheet").classList.toggle("open",o);(o?$("close"):$("help")).focus()};
+$("help").onclick=()=>open(true);$("close").onclick=()=>open(false);
+$("sheet").onclick=e=>{if(e.target.id==="sheet")open(false)};
+addEventListener("keydown",e=>{if(e.key==="Escape")open(false)});
+try{const s=JSON.parse(localStorage.getItem("isovolt6")||"null");if(s){
+  const m=document.querySelector('input[name="model"][value="'+s.m+'"]'),o=document.querySelector('input[name="source"][value="'+s.s+'"]');
+  if(m)m.checked=true;if(o)o.checked=true}}catch(e){}
+config();
+</script>
+</body>
+</html>

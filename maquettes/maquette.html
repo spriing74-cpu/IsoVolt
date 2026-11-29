@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>ISOVOLT</title>
+<style>
+:root{
+  --violet:#6f1f7a; --violet-2:#8a3a95; --accent:#d2441c;
+  --bg:#f3f1f5; --surface:#fff; --text:#1d1a22; --muted:#6c6674; --line:#e4e0e9;
+  --ok:#17803d; --ok-bg:#e3f4e9; --ko:#c0261d; --ko-bg:#fde8e6; --warn:#9a5b00; --warn-bg:#fff3d6;
+  --r:16px; --shadow:0 1px 2px rgba(40,20,50,.06),0 6px 18px rgba(40,20,50,.07);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#120f15; --surface:#1c1822; --text:#f1eef4; --muted:#a49cad; --line:#2f2937;
+  --violet:#b25cc0; --violet-2:#c987d4; --accent:#ff7a4d;
+  --ok:#5fd68a; --ok-bg:#12301e; --ko:#ff8a80; --ko-bg:#3a1714; --warn:#f2c46d; --warn-bg:#35280c;
+  --shadow:none;}}
+:root[data-theme="dark"]{
+  --bg:#120f15; --surface:#1c1822; --text:#f1eef4; --muted:#a49cad; --line:#2f2937;
+  --violet:#b25cc0; --violet-2:#c987d4; --accent:#ff7a4d;
+  --ok:#5fd68a; --ok-bg:#12301e; --ko:#ff8a80; --ko-bg:#3a1714; --warn:#f2c46d; --warn-bg:#35280c; --shadow:none;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);
+  font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Roboto",system-ui,sans-serif}
+body{min-height:100dvh;padding-bottom:calc(210px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;
+  padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:var(--violet);color:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) header{background:#2a1530}}
+:root[data-theme="dark"] header{background:#2a1530}
+header h1{flex:1;margin:0;font-size:20px;font-weight:700;letter-spacing:.3px}
+.ib{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:20px;font-weight:600}
+main{max-width:560px;margin:0 auto;padding:14px 16px}
+.card{background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);padding:16px;margin-bottom:14px;border:1px solid var(--line)}
+.card h2{margin:0 0 12px;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--bg);border-radius:12px;padding:3px;gap:3px;margin-bottom:12px}
+.seg button{min-height:48px;border:0;border-radius:10px;background:transparent;color:var(--text);font:inherit;font-weight:600;font-size:15px}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--violet);box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.lbl{font-size:13px;color:var(--muted);margin:2px 2px 6px}
+.chip{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--violet) 12%,transparent);color:var(--violet);font-weight:600;font-size:15px}
+.field{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.field:last-of-type{margin-bottom:0}
+.num{flex:none;width:30px;height:30px;border-radius:50%;background:var(--violet);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:14px}
+:root:not([data-theme="dark"]) .num{color:#fff}
+.field label{flex:1;font-size:15px;line-height:1.25}
+.field label small{display:block;color:var(--muted);font-size:12px}
+.inp{position:relative;width:128px}
+.inp input{width:100%;min-height:52px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text);
+  font:600 20px/1 inherit;font-variant-numeric:tabular-nums;text-align:right;padding:0 38px 0 10px}
+.inp input:focus{outline:none;border-color:var(--violet)}
+.inp span{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-weight:600;pointer-events:none}
+.msg{margin:10px 0 0;padding:10px 12px;border-radius:12px;font-size:14px;background:var(--warn-bg);color:var(--warn)}
+.msg[hidden]{display:none}
+.hint{margin:12px 2px 0;font-size:13px;color:var(--muted)}
+.result{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--surface);border-top:1px solid var(--line);
+  box-shadow:0 -8px 24px rgba(0,0,0,.12);padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0}
+.res-in{max-width:560px;margin:0 auto}
+.main-line{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.main-line .t{font-size:13px;color:var(--muted)}
+.big{font-size:38px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.big small{font-size:17px;font-weight:600;color:var(--muted);margin-left:4px}
+.verdict{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font-weight:700;font-size:14px}
+.verdict.ok{background:var(--ok-bg);color:var(--ok)} .verdict.ko{background:var(--ko-bg);color:var(--ko)}
+.verdict.idle{background:var(--bg);color:var(--muted)}
+.sub{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.sub div{background:var(--bg);border-radius:12px;padding:8px 12px;font-size:13px;color:var(--muted)}
+.sub b{display:block;font-size:18px;color:var(--text);font-variant-numeric:tabular-nums}
+.sub .low{outline:2px solid var(--ko)}
+.sub .low em{color:var(--ko);font-style:normal;font-size:12px;font-weight:700}
+.btns{display:grid;grid-template-columns:1fr auto;gap:8px}
+.btns button{min-height:50px;border-radius:12px;border:0;font:600 16px inherit}
+.p{background:var(--accent);color:#fff}
+.s{background:var(--bg);color:var(--text);padding:0 18px}
+.sheet{position:fixed;inset:0;z-index:20;display:none;background:rgba(0,0,0,.45)}
+.sheet.open{display:flex;align-items:flex-end}
+.sheet article{background:var(--surface);border-radius:22px 22px 0 0;max-height:88dvh;overflow:auto;width:100%;max-width:560px;margin:0 auto;padding:18px 18px calc(24px + env(safe-area-inset-bottom))}
+.sheet h3{margin:0 0 8px}
+.sheet ol{padding-left:20px;margin:8px 0}
+.sheet li{margin-bottom:6px}
+svg{width:100%;height:auto;background:var(--bg);border-radius:12px;margin:8px 0}
+svg .l{stroke:var(--text);stroke-width:2;fill:none} svg text{fill:var(--text);font:12px sans-serif}
+</style>
+</head>
+<body>
+<header>
+  <h1>ISOVOLT</h1>
+  <button class="ib" id="help" aria-label="Aide et méthode">?</button>
+  <button class="ib" id="theme" aria-label="Changer de thème">◐</button>
+</header>
+
+<main>
+  <section class="card" aria-label="Appareil">
+    <h2>Appareil</h2>
+    <div class="lbl">Modèle</div>
+    <div class="seg" id="model" role="group" aria-label="Modèle d'appareil">
+      <button data-v="pekly" aria-pressed="false">PEKLY 891</button>
+      <button data-v="ca5003" aria-pressed="false">CA 5003S</button>
+      <button data-v="ca6536" aria-pressed="false">CA 6536R</button>
+    </div>
+    <div class="lbl">Tension de la source</div>
+    <div class="seg" id="source" role="group" aria-label="Tension de la source">
+      <button data-v="8" aria-pressed="false">8 V continu</button>
+      <button data-v="24" aria-pressed="false">24 V continu</button>
+    </div>
+    <div class="chip" id="chip" aria-live="polite">Choisir un modèle et une source</div>
+    <div class="lbl" style="margin-top:12px">Circuit</div>
+    <div class="seg" id="circuit" role="group" aria-label="Type de circuit" style="margin-bottom:0">
+      <button data-v="0.1" aria-pressed="true">Unipolaire · 0,1 MΩ</button>
+      <button data-v="0.05" aria-pressed="false">Bipolaire · 0,05 MΩ</button>
+    </div>
+  </section>
+
+  <section class="card" aria-label="Mesures">
+    <h2>Mesures · même calibre, dans cet ordre</h2>
+    <div class="field"><span class="num">1</span>
+      <label for="u">Tension de la batterie<small>U</small></label>
+      <div class="inp"><input id="u" inputmode="decimal" enterkeyhint="next" autocomplete="off" placeholder="0"><span>V</span></div></div>
+    <div class="field"><span class="num">2</span>
+      <label for="ut">Polarité « + » ↔ terre<small>U+T</small></label>
+      <div class="inp"><input id="ut" inputmode="decimal" enterkeyhint="next" autocomplete="off" placeholder="0"><span>V</span></div></div>
+    <div class="field"><span class="num">3</span>
+      <label for="un">Polarité « − » ↔ terre<small>U−T (valeur absolue)</small></label>
+      <div class="inp"><input id="un" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="0"><span>V</span></div></div>
+    <p class="msg" id="msg" hidden role="alert"></p>
+    <p class="hint">Voltmètre relié à la terre par la résistance de sécurité de 5 kΩ. Ne jamais mesurer les deux polarités en même temps.</p>
+  </section>
+</main>
+
+<aside class="result" aria-label="Résultat">
+  <div class="res-in">
+    <div class="main-line">
+      <div><div class="t">Isolement général</div>
+        <div class="big" id="riso" aria-live="polite">–<small>MΩ</small></div></div>
+      <span class="verdict idle" id="verdict">En attente</span>
+    </div>
+    <div class="sub">
+      <div id="bp">Isolement « + »<b>–</b></div>
+      <div id="bn">Isolement « − »<b>–</b></div>
+    </div>
+    <div class="btns">
+      <button class="p" id="copy">Copier pour la fiche</button>
+      <button class="s" id="clear">Effacer</button>
+    </div>
+  </div>
+</aside>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Méthode">
+  <article>
+    <h3>Méthode voltmétrique</h3>
+    <svg viewBox="0 0 360 150" role="img" aria-label="Schéma : batterie, voltmètre, résistance 5 kΩ vers la terre, isolements ρ+ et ρ−">
+      <rect x="20" y="20" width="320" height="110" class="l" rx="4"/>
+      <line x1="40" y1="60" x2="40" y2="90" class="l"/><line x1="30" y1="60" x2="50" y2="60" class="l"/><line x1="34" y1="70" x2="46" y2="70" class="l"/>
+      <text x="52" y="68">U</text>
+      <circle cx="140" cy="75" r="14" class="l"/><text x="135" y="79">V</text>
+      <line x1="154" y1="75" x2="200" y2="75" class="l"/><rect x="170" y="69" width="26" height="12" class="l"/><text x="170" y="62">5 kΩ</text>
+      <text x="208" y="79">⏚ terre</text>
+      <text x="260" y="50">ρ+</text><text x="260" y="112">ρ−</text>
+    </svg>
+    <ol>
+      <li>Relier le voltmètre à la terre via la résistance de sécurité 5 kΩ.</li>
+      <li>Garder le <b>même calibre</b> pour les 3 mesures.</li>
+      <li>Mesurer dans l'ordre : U, puis U+T, puis U−T (valeur absolue).</li>
+      <li>U+T doit être positif, U−T négatif. Sinon, mélange possible avec une autre source.</li>
+    </ol>
+    <p class="hint">R<sub>ISO</sub> = R<sub>V</sub> × [U − (U+T + U−T)] ÷ (U+T + U−T). Valeur plafonnée à 100 MΩ.</p>
+    <p class="hint">Voltmètres interdits : FLUKE 187, 189, 287 et tout appareil &lt; 10 kΩ/V. Réf. MT00494 v05, annexe 1.</p>
+    <div class="btns" style="grid-template-columns:1fr;margin-top:14px"><button class="p" id="close">Fermer</button></div>
+  </article>
+</div>
+
+<script>
+const RV={pekly:{8:[150e3,"15 V"],24:[500e3,"50 V"]},ca5003:{8:[200e3,"10 V"],24:[632e3,"30 V"]},ca6536:{8:[800e3,"Auto"],24:[800e3,"Auto"]}};
+const $=id=>document.getElementById(id);
+const st={model:null,source:null,circuit:0.1};
+const num=v=>{const x=parseFloat(String(v).replace(",","."));return isFinite(x)?x:null};
+const fmt=m=>m>=100?"100":m>=10?m.toFixed(1).replace(".",","):m>=1?m.toFixed(2).replace(".",","):m.toFixed(3).replace(".",",");
+const save=()=>{try{localStorage.setItem("isovolt",JSON.stringify({m:st.model,s:st.source,c:st.circuit}))}catch(e){}};
+function seg(id,key){
+  $(id).addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+    st[key]=key==="circuit"?parseFloat(b.dataset.v):b.dataset.v;sync();save();if(navigator.vibrate)navigator.vibrate(8)});
+}
+seg("model","model");seg("source","source");seg("circuit","circuit");
+function sync(){
+  for(const [id,key] of [["model","model"],["source","source"],["circuit","circuit"]])
+    $(id).querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(String(st[key])===b.dataset.v)));
+  const r=st.model&&st.source&&RV[st.model][st.source];
+  $("chip").textContent=r?(r[1]==="Auto"?"Auto-calibrage":"Calibre "+r[1])+" · RV "+(r[0]/1000)+" kΩ":"Choisir un modèle et une source";
+  calc();
+}
+function calc(){
+  const r=st.model&&st.source&&RV[st.model][st.source];
+  const U=num($("u").value),Ut=num($("ut").value),Un0=num($("un").value),msg=$("msg");
+  msg.hidden=true;
+  const idle=t=>{$("riso").innerHTML="–<small>MΩ</small>";$("bp").innerHTML="Isolement « + »<b>–</b>";$("bn").innerHTML="Isolement « − »<b>–</b>";
+    $("bp").className=$("bn").className="";const v=$("verdict");v.className="verdict idle";v.textContent=t};
+  if(!r||U===null||Ut===null||Un0===null)return idle("En attente");
+  const Un=Math.abs(Un0),s=Ut+Un,k=U-s;
+  const warn=[];if(Ut<0)warn.push("U+T devrait être positif : mélange possible avec une autre source.");
+  if(U<=0||k<=0){msg.textContent="U+T + U−T doit rester inférieur à U : vérifier les mesures.";msg.hidden=false;return idle("Mesures incohérentes")}
+  if(warn.length){msg.textContent=warn.join(" ");msg.hidden=false}
+  const RVv=r[0],cap=1e8;
+  const f=d=>d<=0?cap:Math.min(cap,RVv*k/d);
+  const riso=f(s),rp=f(Un),rn=f(Ut);
+  const M=x=>x/1e6;
+  $("riso").innerHTML=fmt(M(riso))+"<small>MΩ</small>";
+  $("bp").innerHTML="Isolement « + »<b>"+fmt(M(rp))+" MΩ</b>";
+  $("bn").innerHTML="Isolement « − »<b>"+fmt(M(rn))+" MΩ</b>";
+  const ok=M(riso)>=st.circuit,v=$("verdict");
+  v.className="verdict "+(ok?"ok":"ko");v.textContent=ok?"✓ Conforme":"⚠ Défaut";
+  $("bp").className=$("bn").className="";
+  if(!ok){(rp<=rn?$("bp"):$("bn")).classList.add("low");(rp<=rn?$("bp"):$("bn")).insertAdjacentHTML("beforeend","<em>polarité en défaut</em>")}
+}
+["u","ut","un"].forEach((id,i,a)=>{const el=$(id);el.addEventListener("input",calc);
+  el.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();i<2?$(a[i+1]).focus():el.blur()}})});
+$("clear").onclick=()=>{["u","ut","un"].forEach(i=>$(i).value="");calc();$("u").focus()};
+$("copy").onclick=async()=>{
+  const r=st.model&&st.source&&RV[st.model][st.source];if(!r)return;
+  const t="ISOVOLT · "+{pekly:"PEKLY 891",ca5003:"CA 5003S",ca6536:"CA 6536R"}[st.model]+" · "+st.source+" V · RV "+r[0]/1000+" kΩ\nU="+$("u").value+" V · U+T="+$("ut").value+" V · U−T="+$("un").value+" V\nR_ISO="+$("riso").textContent;
+  try{await navigator.clipboard.writeText(t);$("copy").textContent="Copié ✓";setTimeout(()=>$("copy").textContent="Copier pour la fiche",1400)}catch(e){}};
+$("help").onclick=()=>$("sheet").classList.add("open");
+$("close").onclick=()=>$("sheet").classList.remove("open");
+$("sheet").onclick=e=>{if(e.target.id==="sheet")$("sheet").classList.remove("open")};
+$("theme").onclick=()=>{const d=document.documentElement,dark=matchMedia("(prefers-color-scheme:dark)").matches;
+  const cur=d.dataset.theme||(dark?"dark":"light");d.dataset.theme=cur==="dark"?"light":"dark"};
+try{const s=JSON.parse(localStorage.getItem("isovolt")||"null");if(s){st.model=s.m;st.source=s.s;st.circuit=s.c||0.1}}catch(e){}
+sync();
+</script>
+</body>
+</html>

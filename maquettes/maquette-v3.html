@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Isovolt</title>
+<style>
+:root{
+  --bg:#f2f1f5; --row:#fff; --ink:#1b1a20; --sub:#8a8893; --sep:#ececf1; --fill:#e6e5ec;
+  --tint:#6b2f86; --tint-soft:#efe6f4; --ok:#1c9b57; --ko:#e0393e; --glass:rgba(242,241,245,.78);
+  --shadow:0 1px 0 rgba(20,10,30,.03),0 8px 24px -12px rgba(40,10,60,.18);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#000; --row:#1b1a20; --ink:#f4f3f7; --sub:#8f8d98; --sep:#2c2b33; --fill:#2a2931;
+  --tint:#c58be0; --tint-soft:#2a1d33; --ok:#46d283; --ko:#ff6b6f; --glass:rgba(0,0,0,.7); --shadow:none}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Text",Roboto,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{min-height:100dvh;padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+.wrap{max-width:520px;margin:0 auto;padding:0 18px}
+
+/* En-tête */
+.top{display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) 0 0;height:calc(54px + env(safe-area-inset-top))}
+.top .t{font-weight:600;font-size:17px}
+.circle{width:36px;height:36px;border-radius:50%;border:0;background:var(--row);color:var(--tint);display:grid;place-items:center;box-shadow:var(--shadow)}
+.circle svg{width:18px;height:18px}
+
+/* Résultat */
+.hero{padding:10px 4px 26px}
+.hero .k{font-size:15px;color:var(--sub);font-weight:500}
+.hero .v{display:flex;align-items:baseline;gap:8px;margin:2px 0 0}
+.hero .v b{font-size:76px;line-height:1;font-weight:700;letter-spacing:-.045em;font-variant-numeric:tabular-nums;color:var(--ink);transition:color .25s}
+.hero .v span{font-size:24px;font-weight:600;color:var(--sub)}
+.hero .s{display:flex;align-items:center;gap:7px;margin-top:8px;font-size:16px;font-weight:600;color:var(--sub);min-height:24px}
+.hero .s svg{width:20px;height:20px;flex:none}
+.hero.ok .s{color:var(--ok)} .hero.ko .s{color:var(--ko)}
+.hero.ok .v b{color:var(--ink)}
+.gauge{position:relative;height:8px;margin:22px 0 8px;border-radius:99px;background:var(--fill)}
+.gauge .f{position:absolute;left:0;top:0;bottom:0;border-radius:99px;width:0;background:var(--sub);transition:width .35s cubic-bezier(.3,.8,.3,1),background .25s}
+.hero.ok .gauge .f{background:var(--ok)} .hero.ko .gauge .f{background:var(--ko)}
+.gauge .lim{position:absolute;top:-5px;bottom:-5px;width:2px;border-radius:2px;background:var(--ink);opacity:.35}
+.gl{display:flex;justify-content:space-between;font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums}
+.pol{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.pol div{background:var(--row);border-radius:16px;padding:12px 14px;box-shadow:var(--shadow)}
+.pol small{display:block;font-size:13px;color:var(--sub)}
+.pol b{font-size:21px;font-weight:650;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.pol b i{font-style:normal;font-weight:500;font-size:14px;color:var(--sub);margin-left:3px}
+.pol .low{outline:2px solid var(--ko);outline-offset:-2px}.pol .low small{color:var(--ko)}
+
+/* Groupes */
+.gh{margin:26px 6px 8px;font-size:13px;color:var(--sub);font-weight:500}
+.group{background:var(--row);border-radius:20px;box-shadow:var(--shadow);overflow:hidden}
+.seg{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;margin:10px;padding:3px;background:var(--fill);border-radius:12px}
+.seg .th{position:absolute;top:3px;bottom:3px;left:3px;border-radius:9px;background:var(--row);box-shadow:0 1px 3px rgba(0,0,0,.14),0 0 0 .5px rgba(0,0,0,.04);transition:transform .25s cubic-bezier(.3,.8,.3,1),width .25s;pointer-events:none}
+.seg button{position:relative;z-index:1;border:0;background:none;min-height:42px;font:600 15px inherit;color:var(--sub);transition:color .2s;padding:0 4px}
+.seg button[aria-pressed="true"]{color:var(--ink)}
+.line{display:flex;align-items:center;justify-content:space-between;padding:0 16px;min-height:52px;border-top:1px solid var(--sep)}
+.line .l{font-size:16px}
+.line .r{font-size:16px;font-weight:600;color:var(--tint)}
+.line .r.mute{color:var(--sub);font-weight:500}
+.entry{display:flex;align-items:center;gap:12px;padding:6px 16px;border-top:1px solid var(--sep)}
+.entry:first-child{border-top:0}
+.entry .tag{flex:none;width:44px;height:44px;border-radius:13px;background:var(--tint-soft);color:var(--tint);display:grid;place-items:center;font-weight:700;font-size:15px;letter-spacing:-.02em}
+.entry .tag sub{font-size:10px;vertical-align:baseline;position:relative;top:3px;margin-left:1px}
+.entry label{flex:1;font-size:16px;line-height:1.2}
+.entry label small{display:block;font-size:13px;color:var(--sub);margin-top:1px}
+.entry input{width:96px;border:0;background:none;color:var(--ink);font:600 28px/1 inherit;letter-spacing:-.03em;text-align:right;padding:12px 0;font-variant-numeric:tabular-nums;caret-color:var(--tint)}
+.entry input::placeholder{color:#c9c7d1}
+.entry input:focus{outline:none}
+.entry .u{font-size:16px;color:var(--sub);font-weight:500;width:14px}
+.entry:focus-within .tag{background:var(--tint);color:#fff}
+.foot{margin:10px 8px 0;font-size:13px;color:var(--sub);line-height:1.4}
+.warn{margin:12px 6px 0;font-size:14px;color:var(--ko);font-weight:500}
+.warn:empty{display:none}
+
+/* Barre d'actions */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:10;padding:12px 18px calc(14px + env(safe-area-inset-bottom));background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(22px);backdrop-filter:saturate(180%) blur(22px)}
+.dock div{max-width:520px;margin:0 auto;display:grid;grid-template-columns:auto 1fr;gap:10px}
+.dock button{min-height:54px;border-radius:16px;border:0;font:650 17px inherit}
+.dock .g{background:var(--row);color:var(--ink);padding:0 22px;box-shadow:var(--shadow)}
+.dock .p{background:var(--tint);color:#fff}
+@media (prefers-color-scheme:dark){.dock .p{color:#1a0c22}}
+.dock button:active{transform:scale(.98)}
+
+/* Méthode */
+.sheet{position:fixed;inset:0;z-index:30;display:none;background:rgba(0,0,0,.35)}
+.sheet.open{display:flex;align-items:flex-end}
+.sheet article{background:var(--bg);width:100%;max-width:520px;margin:0 auto;max-height:90dvh;overflow:auto;border-radius:26px 26px 0 0;padding:10px 18px calc(24px + env(safe-area-inset-bottom))}
+.grab{width:38px;height:5px;border-radius:9px;background:var(--fill);margin:0 auto 14px}
+.sheet h3{margin:0 4px 14px;font-size:24px;letter-spacing:-.02em}
+.step{display:flex;gap:12px;padding:12px 16px;border-top:1px solid var(--sep);font-size:16px}
+.step:first-child{border-top:0}
+.step b{flex:none;width:24px;height:24px;border-radius:50%;background:var(--tint-soft);color:var(--tint);font-size:13px;display:grid;place-items:center;margin-top:1px}
+.fm{padding:14px 16px;font-size:15px;line-height:1.75;font-variant-numeric:tabular-nums}
+.fm em{font-style:normal;color:var(--sub)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="t">Isovolt</div>
+    <button class="circle" id="help" aria-label="Méthode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.2.9-1.2 1.8M12 17h.01"/></svg></button>
+  </div>
+
+  <div class="hero" id="hero">
+    <div class="k">Isolement général</div>
+    <div class="v"><b id="riso">–</b><span>MΩ</span></div>
+    <div class="s" id="state"><span>Saisissez vos mesures</span></div>
+    <div class="gauge" aria-hidden="true"><div class="f" id="fill"></div><div class="lim" id="lim"></div></div>
+    <div class="gl" aria-hidden="true"><span>0,01</span><span>0,1</span><span>1</span><span>10</span><span>100 MΩ</span></div>
+    <div class="pol">
+      <div id="bp"><small>Pôle +</small><b>–</b></div>
+      <div id="bn"><small>Pôle −</small><b>–</b></div>
+    </div>
+  </div>
+
+  <div class="gh">Voltmètre</div>
+  <div class="group">
+    <div class="seg" id="model" role="group" aria-label="Modèle"><div class="th"></div>
+      <button data-v="pekly" aria-pressed="false">Pekly 891</button>
+      <button data-v="ca5003" aria-pressed="false">CA 5003S</button>
+      <button data-v="ca6536" aria-pressed="false">CA 6536R</button></div>
+    <div class="seg" id="source" role="group" aria-label="Source" style="margin-top:0"><div class="th"></div>
+      <button data-v="8" aria-pressed="false">8 V continu</button>
+      <button data-v="24" aria-pressed="false">24 V continu</button></div>
+    <div class="line"><span class="l">Calibre à régler</span><span class="r mute" id="cal">–</span></div>
+    <div class="line"><span class="l">Résistance RV</span><span class="r mute" id="rv">–</span></div>
+  </div>
+
+  <div class="gh">Mesures, dans cet ordre, au même calibre</div>
+  <div class="group">
+    <div class="entry"><span class="tag">U</span><label for="u">Batterie<small>Tension aux bornes</small></label>
+      <input id="u" inputmode="decimal" enterkeyhint="next" autocomplete="off" placeholder="0,0"><span class="u">V</span></div>
+    <div class="entry"><span class="tag">U<sub>+T</sub></span><label for="ut">Pôle + vers terre<small>Doit être positif</small></label>
+      <input id="ut" inputmode="decimal" enterkeyhint="next" autocomplete="off" placeholder="0,0"><span class="u">V</span></div>
+    <div class="entry"><span class="tag">U<sub>−T</sub></span><label for="un">Pôle − vers terre<small>En valeur absolue</small></label>
+      <input id="un" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="0,0"><span class="u">V</span></div>
+  </div>
+  <p class="warn" id="warn" role="alert"></p>
+  <p class="foot">Le voltmètre est relié à la terre par la résistance de sécurité de 5 kΩ. Ne mesurez jamais les deux polarités en même temps.</p>
+</div>
+
+<div class="dock"><div>
+  <button class="g" id="clear">Effacer</button>
+  <button class="p" id="copy">Copier pour la fiche</button>
+</div></div>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Méthode">
+  <article>
+    <div class="grab"></div>
+    <h3>Méthode voltmétrique</h3>
+    <div class="group">
+      <div class="step"><b>1</b><span>Reliez le voltmètre à la terre par la résistance de sécurité de 5 kΩ.</span></div>
+      <div class="step"><b>2</b><span>Gardez le même calibre pour les trois mesures.</span></div>
+      <div class="step"><b>3</b><span>Mesurez U, puis U<sub>+T</sub>, puis U<sub>−T</sub>.</span></div>
+      <div class="step"><b>4</b><span>U<sub>+T</sub> est positif, U<sub>−T</sub> négatif. Sinon, une autre source est peut-être mélangée.</span></div>
+    </div>
+    <div class="gh">Calcul</div>
+    <div class="group"><div class="fm">k = U − (U<sub>+T</sub> + U<sub>−T</sub>)<br>R<sub>ISO</sub> = RV × k ÷ (U<sub>+T</sub> + U<sub>−T</sub>)<br>ρ+ = RV × k ÷ U<sub>−T</sub><br>ρ− = RV × k ÷ U<sub>+T</sub></div></div>
+    <p class="foot">Valeurs plafonnées à 100 MΩ. Voltmètres interdits : FLUKE 187, 189, 287 et tout appareil sous 10 kΩ/V. Référence : MT00494 v05, annexe 1.</p>
+    <div class="dock" style="position:static;padding:16px 0 0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none"><div style="grid-template-columns:1fr"><button class="p" id="close">Terminé</button></div></div>
+  </article>
+</div>
+
+<script>
+const RV={pekly:{8:[150e3,"15 V"],24:[500e3,"50 V"]},ca5003:{8:[200e3,"10 V"],24:[632e3,"30 V"]},ca6536:{8:[800e3,"Auto"],24:[800e3,"Auto"]}};
+const NAME={pekly:"Pekly 891",ca5003:"CA 5003S",ca6536:"CA 6536R"};
+const $=id=>document.getElementById(id);
+const st={model:null,source:null,circuit:0.1};
+const num=v=>{const x=parseFloat(String(v).replace(",","."));return isFinite(x)?x:null};
+const fmt=m=>m>=100?"100":m>=10?m.toFixed(1).replace(".",","):m>=1?m.toFixed(2).replace(".",","):m.toFixed(3).replace(".",",");
+const pos=m=>Math.max(0,Math.min(100,(Math.log10(m)+2)/4*100));
+const CHECK='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="m7 12.5 3.3 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const CROSS='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M12 7v6M12 16.6v.1" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>';
+const save=()=>{try{localStorage.setItem("isovolt3",JSON.stringify({m:st.model,s:st.source,c:st.circuit}))}catch(e){}};
+function thumb(id,key){
+  const seg=$(id),th=seg.querySelector(".th"),btns=[...seg.querySelectorAll("button")];
+  const i=btns.findIndex(b=>String(st[key])===b.dataset.v);
+  if(i<0){th.style.opacity=0;return}
+  th.style.opacity=1;th.style.width="calc((100% - 6px)/"+btns.length+")";th.style.transform="translateX("+i*100+"%)";
+}
+for(const [id,key] of [["model","model"],["source","source"]])
+  $(id).addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+    st[key]=key==="circuit"?parseFloat(b.dataset.v):b.dataset.v;sync();save();navigator.vibrate&&navigator.vibrate(8)});
+function sync(){
+  for(const [id,key] of [["model","model"],["source","source"]]){
+    $(id).querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(String(st[key])===b.dataset.v)));thumb(id,key)}
+  const r=st.model&&st.source&&RV[st.model][st.source];
+  $("cal").textContent=r?(r[1]==="Auto"?"Auto-calibrage":r[1]):"–";$("cal").className="r"+(r?"":" mute");
+  $("rv").textContent=r?(r[0]/1000)+" kΩ":"–";$("rv").className="r"+(r?"":" mute");
+  $("lim").style.left=pos(st.circuit)+"%";
+  calc();
+}
+function reset(t){$("riso").textContent="–";$("hero").className="hero";$("state").innerHTML="<span>"+t+"</span>";$("fill").style.width="0";
+  $("bp").innerHTML="<small>Pôle +</small><b>–</b>";$("bn").innerHTML="<small>Pôle −</small><b>–</b>";$("bp").className=$("bn").className=""}
+function calc(){
+  const r=st.model&&st.source&&RV[st.model][st.source];
+  const U=num($("u").value),Ut=num($("ut").value),Un=num($("un").value);
+  $("warn").textContent="";
+  if(!r||U===null||Ut===null||Un===null)return reset(r?"Saisissez vos mesures":"Choisissez un voltmètre et une source");
+  const a=Math.abs(Un),s=Ut+a,k=U-s;
+  if(U<=0||k<=0){$("warn").textContent="U+T + U−T doit rester inférieur à U. Vérifiez les mesures.";return reset("Mesures incohérentes")}
+  if(Ut<0)$("warn").textContent="U+T est négatif : une autre source est peut-être mélangée.";
+  const cap=1e8,f=d=>d<=0?cap:Math.min(cap,r[0]*k/d);
+  const riso=f(s)/1e6,rp=f(a)/1e6,rn=f(Ut)/1e6,ok=riso>=st.circuit,lim=String(st.circuit).replace(".",",");
+  $("riso").textContent=fmt(riso);
+  $("hero").className="hero "+(ok?"ok":"ko");
+  $("state").innerHTML=(ok?CHECK:CROSS)+"<span>"+(ok?"Conforme, au-dessus de "+lim+" MΩ":"Sous le seuil de "+lim+" MΩ")+"</span>";
+  $("fill").style.width=pos(riso)+"%";
+  $("bp").innerHTML="<small>Pôle +</small><b>"+fmt(rp)+"<i>MΩ</i></b>";
+  $("bn").innerHTML="<small>Pôle −</small><b>"+fmt(rn)+"<i>MΩ</i></b>";
+  $("bp").className=$("bn").className="";
+  if(!ok)(rp<=rn?$("bp"):$("bn")).className="low";
+}
+["u","ut","un"].forEach((id,i,a)=>{const el=$(id);el.addEventListener("input",calc);
+  el.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();i<2?$(a[i+1]).focus():el.blur()}})});
+$("clear").onclick=()=>{["u","ut","un"].forEach(i=>$(i).value="");calc();$("u").focus()};
+$("copy").onclick=async()=>{const r=st.model&&st.source&&RV[st.model][st.source];if(!r)return;
+  const t="ISOVOLT · "+NAME[st.model]+" · "+st.source+" V · RV "+r[0]/1000+" kΩ\nU="+$("u").value+" V · U+T="+$("ut").value+" V · U−T="+$("un").value+" V\nR_ISO = "+$("riso").textContent+" MΩ";
+  try{await navigator.clipboard.writeText(t);$("copy").textContent="Copié";setTimeout(()=>$("copy").textContent="Copier pour la fiche",1400)}catch(e){}};
+$("help").onclick=()=>$("sheet").classList.add("open");
+$("close").onclick=()=>$("sheet").classList.remove("open");
+$("sheet").onclick=e=>{if(e.target.id==="sheet")$("sheet").classList.remove("open")};
+try{const s=JSON.parse(localStorage.getItem("isovolt3")||"null");if(s){st.model=s.m;st.source=s.s}}catch(e){}
+sync();
+</script>
+</body>
+</html>

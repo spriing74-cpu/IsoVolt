@@ -1,0 +1,7 @@
+.DS_Store
+# Projet Xcode régénéré par XcodeGen depuis App/project.yml
+App/*.xcodeproj/
+xcuserdata/
+DerivedData/
+.build/
+.swiftpm/
